@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Lịch sử đặt vé')}">
+</head>
+<body class="bg-light">
+
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<div class="container mt-5 mb-5">
+    <div class="card shadow-sm p-4">
+        <h3 class="text-primary mb-4">Lịch sử đặt vé</h3>
+
+        <div th:if="${successMessage}" class="alert alert-success">
+            <span th:text="${successMessage}"></span>
+        </div>
+
+        <div th:if="${bookingHistory == null or bookingHistory.isEmpty()}" class="text-center py-5">
+            <h5 class="text-muted">Bạn chưa có giao dịch đặt vé nào.</h5>
+            <a href="/movies" class="btn btn-primary mt-3">Đặt vé ngay</a>
+        </div>
+
+        <div th:if="${bookingHistory != null and !bookingHistory.isEmpty()}" class="table-responsive">
+            <table class="table table-bordered table-hover bg-white">
+                <thead class="thead-light">
+                    <tr>
+                        <th>Mã đơn</th>
+                        <th>Phim</th>
+                        <th>Suất chiếu</th>
+                        <th>Ghế</th>
+                        <th>Tổng tiền</th>
+                        <th>Trạng thái</th>
+                        <th>Ngày đặt</th>
+                        <th>Hành động</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="booking : ${bookingHistory}">
+                        <td class="align-middle">
+                            <strong th:text="'#' + ${booking.bookingId}">#123</strong>
+                        </td>
+                        <td class="align-middle">
+                            <span th:if="${!booking.tickets.isEmpty()}" 
+                                  th:text="${booking.tickets[0].showTime.movie.movieTitle}"
+                                  class="font-weight-bold">Tên phim</span>
+                        </td>
+                        <td class="align-middle">
+                            <div th:if="${!booking.tickets.isEmpty()}">
+                                <span th:text="${#temporals.format(booking.tickets[0].showTime.startAt, 'HH:mm dd/MM/yyyy')}"></span><br>
+                                <small class="text-muted" th:text="${booking.tickets[0].showTime.room.roomName}"></small>
+                            </div>
+                        </td>
+                        <td class="align-middle">
+                            <span th:if="${booking.status.name() == 'CANCELLED'}" class="text-muted font-italic">N/A (Đã hủy)</span>
+                            <span th:if="${booking.status.name() != 'CANCELLED'}">
+                                <span th:each="ticket, iterStat : ${booking.tickets}">
+                                    <span th:text="${ticket.seat.seatName}" class="badge badge-secondary mr-1"></span>
+                                    <span th:if="${!iterStat.last and iterStat.index % 4 == 3}"><br></span>
+                                </span>
+                            </span>
+                        </td>
+                        <td class="align-middle text-success font-weight-bold">
+                            <span th:text="${#numbers.formatDecimal(booking.totalAmount, 0, 'COMMA', 0, 'POINT')} + ' VNĐ'"></span>
+                        </td>
+                        <td class="align-middle">
+                            <span th:if="${booking.status.name() == 'CONFIRMED'}" class="badge badge-success">ĐÃ XÁC NHẬN</span>
+                            <span th:if="${booking.status.name() == 'PENDING'}" class="badge badge-warning">CHỜ THANH TOÁN</span>
+                            <span th:if="${booking.status.name() == 'CANCELLED'}" class="badge badge-danger">ĐÃ HỦY</span>
+                        </td>
+                        <td class="align-middle">
+                            <span th:text="${#temporals.format(booking.bookedAt, 'dd/MM/yyyy HH:mm')}"></span>
+                        </td>
+                        <td class="align-middle text-center">
+                            <form th:if="${booking.status.name() != 'CANCELLED' and !booking.tickets.isEmpty()}" 
+                                  th:action="@{/user/booking/cancel}" method="post" 
+                                  onsubmit="return confirm('Bạn có chắc chắn muốn hủy đơn vé này không? Ghế sẽ bị mất.');">
+                                <input type="hidden" name="bookingId" th:value="${booking.bookingId}">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Hủy vé</button>
+                            </form>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+
+</body>
+</html>

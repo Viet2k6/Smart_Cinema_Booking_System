@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Cập Nhật Phim')}">
+</head>
+<body class="bg-light d-flex flex-column min-vh-100">
+
+<div th:replace="~{fragments/layout :: navbar}"></div>
+
+<main class="flex-shrink-0">
+    <div class="container mt-5 mb-5">
+      <div class="card shadow-sm">
+        <div class="card-header bg-primary text-white">
+          <h5 class="mb-0">Cập Nhật Thông Tin Phim</h5>
+        </div>
+        <div class="card-body">
+          <div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
+
+          <form th:action="@{/admin/movies/edit/{id}(id=${movieDTO.movieId})}" th:object="${movieDTO}" method="post">
+            <input type="hidden" th:field="*{movieId}">
+
+            <div class="row">
+              <div class="col-md-6">
+                <div class="form-group">
+                  <label class="font-weight-bold">Tên phim <span class="text-danger">*</span></label>
+                  <input type="text" th:field="*{movieTitle}" class="form-control"/>
+                  <small class="text-danger" th:if="${#fields.hasErrors('movieTitle')}" th:errors="*{movieTitle}"></small>
+                </div>
+
+                <div class="form-group mt-3">
+                  <label class="font-weight-bold">Thời lượng (phút) <span class="text-danger">*</span></label>
+                  <input type="number" th:field="*{duration}" class="form-control"/>
+                  <small class="text-danger" th:if="${#fields.hasErrors('duration')}" th:errors="*{duration}"></small>
+                </div>
+
+                <div class="form-group mt-3">
+                  <label class="font-weight-bold">Ngày khởi chiếu</label>
+                  <input type="date" th:field="*{releasedDate}" class="form-control"/>
+                </div>
+
+                <div class="form-group mt-3">
+                  <label class="font-weight-bold">Trạng thái</label>
+                  <select th:field="*{status}" class="form-control">
+                    <option value="Sắp chiếu">Sắp chiếu</option>
+                    <option value="Đang chiếu">Đang chiếu</option>
+                    <option value="Ngừng chiếu">Ngừng chiếu</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="col-md-6">
+                <div class="form-group">
+                  <label class="font-weight-bold">Link Poster (Ảnh)</label>
+                  <input type="text" th:field="*{posterUrl}" class="form-control"/>
+                </div>
+
+                <div class="form-group mt-3">
+                  <label class="font-weight-bold">Link Trailer (Youtube)</label>
+                  <input type="text" th:field="*{trailerUrl}" class="form-control"/>
+                </div>
+
+                <div class="form-group mt-3">
+                  <label class="font-weight-bold">Mô tả phim</label>
+                  <textarea th:field="*{description}" class="form-control" rows="4"></textarea>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-group mt-4 p-3 border rounded bg-white">
+              <label class="font-weight-bold">Thể loại <span class="text-danger">*</span></label><br>
+              <div class="form-check form-check-inline" th:each="genre : ${genres}">
+                <input class="form-check-input" type="checkbox" th:field="*{genreIds}" th:value="${genre.genreId}">
+                <label class="form-check-label mr-3" th:text="${genre.genreName}"></label>
+              </div>
+              <div class="text-danger mt-1">
+                <small th:if="${#fields.hasErrors('genreIds')}" th:errors="*{genreIds}"></small>
+              </div>
+            </div>
+
+            <hr class="mt-4 mb-4">
+            <div class="d-flex justify-content-between">
+              <a th:href="@{/admin/movies}" class="btn btn-outline-secondary">Quay lại</a>
+              <button type="submit" class="btn btn-warning px-5">Lưu Cập Nhật</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+</main>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+
+</body>
+</html>

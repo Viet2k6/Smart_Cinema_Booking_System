@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Hồ sơ cá nhân')}">
+</head>
+<body class="bg-light d-flex flex-column min-vh-100">
+
+<div th:replace="~{fragments/layout :: navbar}"></div>
+
+<main class="flex-shrink-0">
+    <div class="container mt-5 mb-5">
+        <div class="row justify-content-center">
+            <div class="col-md-6">
+                <div class="card shadow-sm">
+                    <div class="card-header bg-white text-center py-3 border-bottom">
+                        <h4 class="text-primary font-weight-bold mb-0">HỒ SƠ CÁ NHÂN</h4>
+                    </div>
+                    <div class="card-body p-4">
+
+                        <div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
+                        <div th:if="${param.success}" class="alert alert-success">Cập nhật hồ sơ thành công!</div>
+
+                        <form th:action="@{/profile}" th:object="${profileDTO}" method="post">
+
+                            <div class="form-group">
+                                <label class="font-weight-bold">Tên đăng nhập:</label>
+                                <input type="text" th:field="*{username}" class="form-control bg-light" readonly/>
+                            </div>
+
+                            <div class="form-group mt-3">
+                                <label class="font-weight-bold">Họ và tên:</label>
+                                <input type="text" th:field="*{fullName}" class="form-control" placeholder="Nhập họ và tên"/>
+                                <small class="text-danger" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}"></small>
+                            </div>
+
+                            <div class="form-group mt-3">
+                                <label class="font-weight-bold">Email:</label>
+                                <input type="email" th:field="*{email}" class="form-control" placeholder="Nhập email"/>
+                                <small class="text-danger" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></small>
+                            </div>
+
+                            <div class="form-group mt-3">
+                                <label class="font-weight-bold">Số điện thoại:</label>
+                                <input type="text" th:field="*{phone}" class="form-control" placeholder="Nhập số điện thoại"/>
+                                <small class="text-danger" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}"></small>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary btn-block mt-4">Lưu Thay Đổi</button>
+                            <a th:if="${session.loggedInUser.role.name() == 'CUSTOMER'}" th:href="@{/user/history}" class="btn btn-outline-info btn-block mt-2">Xem Lịch Sử Đặt Vé</a>
+                        </form>
+
+                        <div class="text-center mt-4">
+                            <a th:href="@{/home}" class="btn btn-outline-secondary">Quay lại trang chủ</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+
+</body>
+</html>

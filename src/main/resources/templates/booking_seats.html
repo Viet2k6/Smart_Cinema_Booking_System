@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Chọn Ghế')}">
+</head>
+<body class="bg-light">
+
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<div class="container mt-4 mb-5">
+    <!-- Thông báo lỗi/thành công -->
+    <div th:if="${errorMessage}" class="alert alert-danger">
+        <span th:text="${errorMessage}"></span>
+    </div>
+    <div th:if="${successMessage}" class="alert alert-success">
+        <span th:text="${successMessage}"></span>
+    </div>
+
+    <div class="row">
+        <div class="col-md-4">
+            <div class="card mb-4 shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="m-0">Thông tin đặt vé</h5>
+                </div>
+                <div class="card-body">
+                    <h5 class="text-primary font-weight-bold" th:text="${showTime.movie.movieTitle}">Tên phim</h5>
+                    <p class="mb-1">
+                        <strong>Thời gian:</strong> <span th:text="${#temporals.format(showTime.startAt, 'dd/MM/yyyy HH:mm')}">Thời gian</span>
+                    </p>
+                    <p class="mb-1">
+                        <strong>Phòng:</strong> <span th:text="${showTime.room.roomName}">Phòng 1</span>
+                    </p>
+                    <p class="mb-0">
+                        <strong>Giá gốc:</strong> <span th:text="${#numbers.formatDecimal(showTime.basePrice, 0, 'COMMA', 0, 'POINT')} + ' VNĐ'">Giá</span>
+                    </p>
+                    
+                    <hr>
+                    
+                    <div id="selected-seats-info" class="mt-3">
+                        <p class="mb-1"><strong>Ghế đã chọn:</strong> <span id="seat-names-display" class="text-danger">Chưa chọn</span></p>
+                        <h5 class="mt-2">Tổng tiền: <span id="total-price-display" class="text-success font-weight-bold">0 VNĐ</span></h5>
+                    </div>
+                    
+                    <form th:action="@{/booking/confirm}" method="post" id="booking-form">
+                        <input type="hidden" name="showId" th:value="${showTime.showId}">
+                        <div id="seat-inputs-container"></div>
+                        <button type="submit" class="btn btn-primary btn-block mt-4" id="btn-confirm" disabled>
+                            Xác nhận đặt vé
+                        </button>
+                    </form>
+                </div>
+            </div>
+            
+            <div class="alert alert-info small">
+                <strong>Chú ý:</strong><br>
+                - Ghế VIP có giá cao hơn 50% so với giá gốc.<br>
+                - Vui lòng kiểm tra kỹ thông tin trước khi xác nhận.
+            </div>
+        </div>
+
+        <div class="col-md-8 text-center">
+            <div class="card shadow-sm p-4">
+                <div class="screen mb-5 font-weight-bold text-muted">MÀN HÌNH</div>
+                
+                <div class="seat-container">
+                    <div th:each="seat : ${allSeats}">
+                        <button type="button" 
+                                th:classappend="${soldSeatIds.contains(seat.seatId) ? 'seat-sold' : (seat.seatLevel.name() == 'VIP' ? 'seat-vip' : 'seat-normal')}"
+                                class="seat-btn"
+                                th:data-seat-id="${seat.seatId}"
+                                th:data-seat-name="${seat.seatName}"
+                                th:data-price="${seat.seatLevel.name() == 'VIP' ? showTime.basePrice * 1.5 : showTime.basePrice}"
+                                th:disabled="${soldSeatIds.contains(seat.seatId)}">
+                            <small th:text="${seat.seatName}"></small>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-center mt-5 flex-wrap">
+                    <div class="mx-3 mb-2"><div class="seat-btn seat-normal d-inline-block align-middle mr-1"></div> Ghế thường</div>
+                    <div class="mx-3 mb-2"><div class="seat-btn seat-vip d-inline-block align-middle mr-1"></div> Ghế VIP</div>
+                    <div class="mx-3 mb-2"><div class="seat-btn seat-selected d-inline-block align-middle mr-1"></div> Đang chọn</div>
+                    <div class="mx-3 mb-2"><div class="seat-btn seat-sold d-inline-block align-middle mr-1"></div> Đã đặt</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+
+<style>
+    .screen {
+        width: 80%;
+        height: 30px;
+        background: #e9ecef;
+        margin: 0 auto 40px auto;
+        border: 1px solid #ced4da;
+        border-radius: 5px;
+        line-height: 30px;
+        letter-spacing: 2px;
+    }
+    .seat-container {
+        display: grid;
+        grid-template-columns: repeat(10, max-content);
+        gap: 10px;
+        justify-content: center;
+        margin: 0 auto;
+    }
+    .seat-btn {
+        width: 40px;
+        height: 40px;
+        border: 1px solid #adb5bd;
+        border-radius: 4px;
+        color: #495057;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.8rem;
+    }
+    .seat-normal {
+        background-color: #f8f9fa;
+    }
+    .seat-vip {
+        border: 2px solid #ffc107;
+        background-color: #fff3cd;
+        color: #856404;
+    }
+    .seat-selected {
+        background-color: #28a745 !important;
+        border-color: #28a745 !important;
+        color: white !important;
+    }
+    .seat-sold {
+        background-color: #dc3545 !important;
+        border-color: #dc3545 !important;
+        color: white !important;
+        cursor: not-allowed;
+        opacity: 0.7;
+    }
+</style>
+
+<script>
+    $(document).ready(function() {
+        let selectedSeats = new Map();
+
+        $('.seat-container .seat-btn').not('.seat-sold').click(function() {
+            const seatId = $(this).data('seat-id');
+            const seatName = $(this).data('seat-name');
+            const price = parseFloat($(this).data('price'));
+
+            if (selectedSeats.has(seatId)) {
+                selectedSeats.delete(seatId);
+                $(this).removeClass('seat-selected');
+            } else {
+                selectedSeats.set(seatId, { name: seatName, price: price });
+                $(this).addClass('seat-selected');
+            }
+
+            updateUI();
+        });
+
+        function updateUI() {
+            const names = Array.from(selectedSeats.values()).map(s => s.name).join(', ');
+            const total = Array.from(selectedSeats.values()).reduce((sum, s) => sum + s.price, 0);
+
+            $('#seat-names-display').text(names || 'Chưa chọn');
+            $('#total-price-display').text(new Intl.NumberFormat('vi-VN').format(total) + ' VNĐ');
+
+            $('#seat-inputs-container').empty();
+            selectedSeats.forEach((val, id) => {
+                $('#seat-inputs-container').append(`<input type="hidden" name="seatIds" value="${id}">`);
+            });
+
+            $('#btn-confirm').prop('disabled', selectedSeats.size === 0);
+        }
+    });
+</script>
+
+</body>
+</html>

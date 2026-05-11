@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Đăng nhập')}">
+</head>
+<body class="bg-light">
+
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<div class="container mt-5 mb-5">
+    <div class="row justify-content-center">
+        <div class="col-md-5">
+            <div class="card shadow-sm mt-5">
+                <div class="card-body p-5">
+                    <h3 class="text-center text-primary mb-4 font-weight-bold">ĐĂNG NHẬP</h3>
+
+                    <div th:if="${errorMessage}" class="alert alert-danger text-center">
+                        <span th:text="${errorMessage}"></span>
+                    </div>
+                    <div th:if="${param.logout}" class="alert alert-success text-center">
+                        Bạn đã đăng xuất thành công.
+                    </div>
+                    <div th:if="${param.registered}" class="alert alert-success text-center">
+                        Đăng ký thành công! Vui lòng đăng nhập.
+                    </div>
+
+                    <form th:action="@{/login}" method="post">
+                        <div class="form-group">
+                            <label class="font-weight-bold">Tên đăng nhập</label>
+                            <input type="text" name="username" class="form-control" placeholder="Nhập username" required autofocus>
+                        </div>
+                        <div class="form-group mt-3">
+                            <label class="font-weight-bold">Mật khẩu</label>
+                            <input type="password" name="password" class="form-control" placeholder="Nhập mật khẩu" required>
+                        </div>
+                        
+                        <button class="btn btn-primary btn-block btn-lg mt-4 font-weight-bold" type="submit">ĐĂNG NHẬP</button>
+                    </form>
+
+                    <div class="text-center mt-4">
+                        <span>Chưa có tài khoản? </span>
+                        <a href="/register" class="text-primary font-weight-bold">Đăng ký ngay</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+
+</body>
+</html>

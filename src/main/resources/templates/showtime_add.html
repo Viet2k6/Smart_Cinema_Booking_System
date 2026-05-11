@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Xếp Lịch Chiếu')}">
+</head>
+<body class="bg-light d-flex flex-column min-vh-100">
+
+<div th:replace="~{fragments/layout :: navbar}"></div>
+
+<main class="flex-shrink-0">
+    <div class="container mt-5 mb-5">
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <div class="card shadow-sm">
+                    <div class="card-header bg-primary text-white text-center">
+                        <h5 class="mb-0">Xếp Lịch Chiếu Mới</h5>
+                    </div>
+                    <div class="card-body">
+                        <div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
+
+                        <form th:action="@{/admin/showtimes/add}" th:object="${showTimeDTO}" method="post">
+                            
+                            <div class="form-group">
+                                <label class="font-weight-bold">Chọn Phim <span class="text-danger">*</span></label>
+                                <select th:field="*{movieId}" class="form-control">
+                                    <option value="" disabled selected>-- Lựa chọn phim --</option>
+                                    <option th:each="movie : ${movies}" th:value="${movie.movieId}" th:text="${movie.movieTitle} + ' (' + ${movie.duration} + ' phút)'"></option>
+                                </select>
+                                <small class="text-danger" th:if="${#fields.hasErrors('movieId')}" th:errors="*{movieId}"></small>
+                            </div>
+
+                            <div class="form-group mt-3">
+                                <label class="font-weight-bold">Phòng Chiếu <span class="text-danger">*</span></label>
+                                <select th:field="*{roomId}" class="form-control">
+                                    <option value="" disabled selected>-- Lựa chọn phòng chiếu --</option>
+                                    <option th:each="room : ${rooms}" th:value="${room.roomId}" th:text="${room.roomName}"></option>
+                                </select>
+                                <small class="text-danger" th:if="${#fields.hasErrors('roomId')}" th:errors="*{roomId}"></small>
+                            </div>
+
+                            <div class="form-group mt-3">
+                                <label class="font-weight-bold">Thời gian bắt đầu <span class="text-danger">*</span></label>
+                                <input type="datetime-local" th:field="*{startAt}" class="form-control"/>
+                                <small class="text-danger" th:if="${#fields.hasErrors('startAt')}" th:errors="*{startAt}"></small>
+                            </div>
+
+                            <div class="form-group mt-3">
+                                <label class="font-weight-bold">Giá vé cơ bản (VNĐ) <span class="text-danger">*</span></label>
+                                <input type="number" th:field="*{basePrice}" class="form-control" placeholder="Ví dụ: 80000"/>
+                                <small class="text-danger" th:if="${#fields.hasErrors('basePrice')}" th:errors="*{basePrice}"></small>
+                            </div>
+
+                            <div class="alert alert-info mt-4">
+                                <strong>Lưu ý:</strong> Hệ thống sẽ tự động cộng thêm 15 phút dọn phòng vào thời gian kết thúc của phim để tránh xung đột lịch với các suất chiếu sau.
+                            </div>
+
+                            <hr class="mt-4 mb-4">
+                            <div class="d-flex justify-content-between">
+                                <a th:href="@{/admin/showtimes}" class="btn btn-outline-secondary">Quay lại</a>
+                                <button type="submit" class="btn btn-primary px-5">Xếp Lịch</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+
+</body>
+</html>

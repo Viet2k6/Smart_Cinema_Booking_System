@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Báo cáo Thống kê')}">
+</head>
+<body class="bg-light">
+
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<div class="container mt-5 mb-5">
+    <div class="d-flex justify-content-between align-items-center mb-4 border-bottom pb-2">
+        <h3 class="text-primary m-0">Báo cáo & Thống kê Doanh thu</h3>
+    </div>
+
+    <div class="row">
+
+        <div class="col-md-7 mb-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-header bg-white font-weight-bold text-primary">
+                    Doanh thu theo tháng (Năm hiện tại)
+                </div>
+                <div class="card-body">
+                    <canvas id="revenueChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-5 mb-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-header bg-white font-weight-bold text-success">
+                    Top 5 Phim Doanh Thu Cao Nhất
+                </div>
+                <div class="card-body d-flex justify-content-center">
+                    <canvas id="topMoviesChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+
+<!-- Chart.js CDN -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script th:inline="javascript">
+    const monthlyData = /*[[${monthlyRevenue}]]*/ [];
+    const labelsMonth = monthlyData.map(item => 'Tháng ' + item.month);
+    const dataRevenue = monthlyData.map(item => item.revenue);
+
+    const ctxRev = document.getElementById('revenueChart').getContext('2d');
+    new Chart(ctxRev, {
+        type: 'bar',
+        data: {
+            labels: labelsMonth.length > 0 ? labelsMonth : ['Chưa có dữ liệu'],
+            datasets: [{
+                label: 'Doanh thu (VNĐ)',
+                data: dataRevenue.length > 0 ? dataRevenue : [0],
+                backgroundColor: 'rgba(54, 162, 235, 0.6)',
+                borderColor: 'rgba(54, 162, 235, 1)',
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+
+
+    const topMoviesData = /*[[${topMovies}]]*/ [];
+    const labelsMovie = topMoviesData.map(item => item.movieTitle);
+    const dataMovieRev = topMoviesData.map(item => item.revenue);
+
+    const ctxMov = document.getElementById('topMoviesChart').getContext('2d');
+    new Chart(ctxMov, {
+        type: 'doughnut',
+        data: {
+            labels: labelsMovie.length > 0 ? labelsMovie : ['Chưa có dữ liệu'],
+            datasets: [{
+                label: 'Doanh thu',
+                data: dataMovieRev.length > 0 ? dataMovieRev : [1],
+                backgroundColor: [
+                    'rgba(255, 99, 132, 0.7)',
+                    'rgba(75, 192, 192, 0.7)',
+                    'rgba(255, 206, 86, 0.7)',
+                    'rgba(153, 102, 255, 0.7)',
+                    'rgba(255, 159, 64, 0.7)'
+                ],
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    position: 'bottom'
+                }
+            }
+        }
+    });
+    /*]]>*/
+</script>
+
+</body>
+</html>

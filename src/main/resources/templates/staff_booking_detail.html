@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Chi tiết đơn hàng')}">
+</head>
+<body class="bg-light">
+
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<div class="container mt-5 mb-5">
+    <div class="row justify-content-center">
+        <div class="col-md-10">
+            <div class="card p-4 shadow-sm">
+                <div class="d-flex justify-content-between align-items-center mb-4 border-bottom pb-3">
+                    <h3 class="text-success m-0">Chi tiết đơn hàng #<span th:text="${booking.bookingId}"></span></h3>
+                    <a href="/staff/dashboard" class="btn btn-outline-secondary btn-sm">Quay lại</a>
+                </div>
+<div class="row">
+
+    <div class="col-md-6 mb-4">
+        <h5 class="text-primary mb-3">Thông tin khách hàng</h5>
+        <p class="mb-1"><strong>Họ tên:</strong> <span th:text="${booking.user.fullName}"></span></p>
+        <p class="mb-1"><strong>Username:</strong> <span th:text="${booking.user.username}"></span></p>
+        <p class="mb-1"><strong>Email:</strong> <span th:text="${booking.user.email}"></span></p>
+        <p class="mb-1"><strong>Số điện thoại:</strong> <span th:text="${booking.user.phone}"></span></p>
+    </div>
+
+
+    <div class="col-md-6 mb-4">
+        <div th:if="${successMessage}" class="alert alert-success p-2 mb-2">
+            <span th:text="${successMessage}"></span>
+        </div>
+        <div th:if="${errorMessage}" class="alert alert-danger p-2 mb-2">
+            <span th:text="${errorMessage}"></span>
+        </div>
+
+        <h5 class="text-primary mb-3">Thông tin giao dịch</h5>
+        <p class="mb-1"><strong>Ngày đặt:</strong> <span th:text="${#temporals.format(booking.bookedAt, 'dd/MM/yyyy HH:mm')}"></span></p>
+        <p class="mb-1"><strong>Tổng tiền:</strong> <span class="text-success font-weight-bold" th:text="${#numbers.formatDecimal(booking.totalAmount, 0, 'COMMA', 0, 'POINT')} + ' VNĐ'"></span></p>
+        <p class="mb-1 d-flex align-items-center">
+            <strong class="mr-2">Trạng thái:</strong> 
+            <span th:if="${booking.status.name() == 'CONFIRMED'}" class="badge badge-success">ĐÃ XÁC NHẬN</span>
+            <span th:if="${booking.status.name() == 'PENDING'}" class="badge badge-warning">CHỜ THANH TOÁN</span>
+            <span th:if="${booking.status.name() == 'CANCELLED'}" class="badge badge-danger">ĐÃ HỦY</span>
+        </p>
+
+
+        <form th:if="${booking.status.name() == 'PENDING'}" th:action="@{/booking/staff/confirm-payment}" method="post" class="mt-3">
+            <input type="hidden" name="bookingId" th:value="${booking.bookingId}">
+            <button type="submit" class="btn btn-warning btn-sm font-weight-bold" onclick="return confirm('Xác nhận khách hàng đã thanh toán bằng tiền mặt?');">
+                Xác nhận thanh toán
+            </button>
+        </form>
+    </div>
+</div>
+                <hr class="mb-4">
+                <h5 class="text-primary mb-3">Chi tiết vé</h5>
+                <div class="table-responsive">
+                    <table class="table table-bordered bg-white">
+                        <thead class="thead-light">
+                            <tr>
+                                <th>Phim</th>
+                                <th>Suất chiếu</th>
+                                <th>Phòng</th>
+                                <th>Ghế</th>
+                                <th>Giá vé</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="ticket : ${booking.tickets}">
+                                <td th:text="${ticket.showTime.movie.movieTitle}"></td>
+                                <td th:text="${#temporals.format(ticket.showTime.startAt, 'HH:mm dd/MM/yyyy')}"></td>
+                                <td th:text="${ticket.showTime.room.roomName}"></td>
+                                <td>
+                                    <span class="badge badge-secondary" th:text="${ticket.seat.seatName}"></span>
+                                    <small th:text="'(' + ${ticket.seat.seatLevel} + ')'"></small>
+                                </td>
+                                <td th:text="${#numbers.formatDecimal(ticket.ticketPrice, 0, 'COMMA', 0, 'POINT')} + ' VNĐ'"></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="mt-4 text-center">
+                    <button class="btn btn-success btn-lg px-5 shadow-sm" onclick="window.print()">
+                        In vé giấy
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+
+</body>
+</html>

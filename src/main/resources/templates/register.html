@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Đăng ký')}">
+</head>
+<body class="bg-light">
+
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<div class="container mt-5 mb-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow-sm mt-4">
+                <div class="card-body p-5">
+                    <h3 class="text-center text-primary mb-4 font-weight-bold">ĐĂNG KÝ TÀI KHOẢN</h3>
+
+                    <div th:if="${errorMessage}" class="alert alert-danger text-center">
+                        <span th:text="${errorMessage}"></span>
+                    </div>
+
+                    <form th:action="@{/register}" th:object="${userDTO}" method="post">
+                        <div class="form-group">
+                            <label class="font-weight-bold">Tên đăng nhập <span class="text-danger">*</span></label>
+                            <input type="text" th:field="*{username}" class="form-control" placeholder="Nhập tên đăng nhập" required autofocus>
+                            <small class="text-danger" th:if="${#fields.hasErrors('username')}" th:errors="*{username}"></small>
+                        </div>
+                        
+                        <div class="form-group mt-3">
+                            <label class="font-weight-bold">Mật khẩu <span class="text-danger">*</span></label>
+                            <input type="password" th:field="*{password}" class="form-control" placeholder="Nhập mật khẩu" required>
+                            <small class="text-danger" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></small>
+                        </div>
+
+                        <div class="form-group mt-3">
+                            <label class="font-weight-bold">Họ và tên <span class="text-danger">*</span></label>
+                            <input type="text" th:field="*{fullName}" class="form-control" placeholder="Nhập họ tên đầy đủ" required>
+                            <small class="text-danger" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}"></small>
+                        </div>
+
+                        <div class="form-group mt-3">
+                            <label class="font-weight-bold">Email</label>
+                            <input type="email" th:field="*{email}" class="form-control" placeholder="Nhập địa chỉ email">
+                            <small class="text-danger" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></small>
+                        </div>
+
+                        <div class="form-group mt-3">
+                            <label class="font-weight-bold">Số điện thoại</label>
+                            <input type="text" th:field="*{phone}" class="form-control" placeholder="Nhập số điện thoại">
+                            <small class="text-danger" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}"></small>
+                        </div>
+                        
+                        <button class="btn btn-primary btn-block btn-lg mt-4 font-weight-bold" type="submit">ĐĂNG KÝ</button>
+                    </form>
+
+                    <div class="text-center mt-4">
+                        <span>Đã có tài khoản? </span>
+                        <a href="/login" class="text-primary font-weight-bold">Đăng nhập ngay</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+
+</body>
+</html>
